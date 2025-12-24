@@ -1,0 +1,47 @@
+.profile-card {
+  max-width: 600px;
+  margin: 24px auto;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 0;
+  gap: 16px;
+  
+  p {
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+::ng-deep .notification-success {
+  background-color: #4caf50;
+  color: white;
+}
+
+::ng-deep .notification-error {
+  background-color: #f44336;
+  color: white;
+}
+
+::ng-deep .notification-info {
+  background-color: #2196f3;
+  color: white;
+}

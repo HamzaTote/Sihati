@@ -1,0 +1,27 @@
+<mat-card class="metric-card" [ngClass]="getStatusClass()">
+  <mat-card-content>
+    <div class="metric-header">
+      <span class="metric-name">{{ metric.name }}</span>
+      <span class="status-badge" [ngClass]="getStatusClass()">
+        <mat-icon>{{ getStatusIcon() }}</mat-icon>
+        {{ metric.status }}
+      </span>
+    </div>
+    
+    <div class="metric-value">
+      <span class="value">{{ metric.value }}</span>
+      <span class="unit">{{ metric.unit }}</span>
+    </div>
+    
+    <div class="reference-range">
+      <span class="label">Reference Range:</span>
+      <span class="range">{{ getReferenceRange() }}</span>
+    </div>
+    
+    @if (metric.explanation) {
+      <div class="metric-explanation">
+        {{ metric.explanation }}
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

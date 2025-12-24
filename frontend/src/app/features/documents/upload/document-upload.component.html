@@ -1,0 +1,120 @@
+<mat-card class="upload-card">
+  <mat-card-header>
+    <mat-card-title>Upload Document</mat-card-title>
+    <mat-card-subtitle>Supported formats: JPEG, PNG, PDF (max 10MB)</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <!-- Hidden file input -->
+    <input
+      #fileInput
+      type="file"
+      accept=".jpg,.jpeg,.png,.pdf"
+      (change)="onFileSelected($event)"
+      class="hidden-input"
+      aria-label="Select file to upload"
+    />
+
+    <!-- Idle / Dragging State: Drop Zone -->
+    @if (isIdle() || isDragging()) {
+      <div
+        class="drop-zone"
+        [class.dragging]="isDragging()"
+        (dragenter)="onDragEnter($event)"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="triggerFileInput(fileInput)"
+        (keydown.enter)="triggerFileInput(fileInput)"
+        (keydown.space)="triggerFileInput(fileInput)"
+        tabindex="0"
+        role="button"
+        aria-label="Drop zone. Click or press Enter to select a file, or drag and drop a file here."
+      >
+        <mat-icon class="upload-icon">cloud_upload</mat-icon>
+        <p class="drop-text">
+          @if (isDragging()) {
+            Drop your file here
+          } @else {
+            Drag & drop your file here
+          }
+        </p>
+        <p class="or-text">or</p>
+        <button
+          mat-raised-button
+          color="primary"
+          type="button"
+          (click)="triggerFileInput(fileInput); $event.stopPropagation()"
+        >
+          <mat-icon>folder_open</mat-icon>
+          Browse Files
+        </button>
+      </div>
+    }
+
+    <!-- Uploading State: Progress Bar -->
+    @if (isUploading()) {
+      <div class="upload-progress" role="status" aria-live="polite">
+        <mat-icon class="uploading-icon">upload_file</mat-icon>
+        <p class="file-name">{{ selectedFile()?.name }}</p>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="uploadProgress()"
+          aria-label="Upload progress"
+        ></mat-progress-bar>
+        <p class="progress-text">{{ uploadProgress() }}% uploaded</p>
+      </div>
+    }
+
+    <!-- Success State -->
+    @if (isSuccess()) {
+      <div class="success-state" role="status" aria-live="polite">
+        <mat-icon class="success-icon">check_circle</mat-icon>
+        <p class="success-title">Upload Successful!</p>
+        <p class="file-name">{{ uploadResult()?.filename }}</p>
+        <div class="status-badge processing">
+          <mat-icon>hourglass_empty</mat-icon>
+          Processing
+        </div>
+        <p class="document-id">Document ID: {{ uploadResult()?.id }}</p>
+        <button
+          mat-raised-button
+          color="primary"
+          type="button"
+          (click)="reset()"
+        >
+          <mat-icon>add</mat-icon>
+          Upload Another
+        </button>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (isError()) {
+      <div class="error-state" role="alert" aria-live="assertive">
+        <mat-icon class="error-icon">error</mat-icon>
+        <p class="error-title">Upload Failed</p>
+        <p class="error-message">{{ errorMessage() }}</p>
+        @if (selectedFile()) {
+          <button
+            mat-raised-button
+            color="warn"
+            type="button"
+            (click)="retry()"
+          >
+            <mat-icon>refresh</mat-icon>
+            Retry
+          </button>
+        }
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="reset()"
+        >
+          <mat-icon>close</mat-icon>
+          Cancel
+        </button>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

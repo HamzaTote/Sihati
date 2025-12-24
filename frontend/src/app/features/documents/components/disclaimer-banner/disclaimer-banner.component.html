@@ -1,0 +1,20 @@
+<div class="disclaimer-banner">
+  <div class="disclaimer-header">
+    <mat-icon>warning</mat-icon>
+    <span class="title">Medical Disclaimer</span>
+  </div>
+  
+  <div class="disclaimer-content">
+    {{ disclaimer }}
+  </div>
+  
+  @if (requiresAcknowledgment) {
+    <div class="acknowledgment-section">
+      <mat-checkbox 
+        [checked]="isAcknowledged"
+        (change)="onAcknowledgmentChange($event.checked)">
+        I understand this is not medical advice and I will consult my healthcare provider
+      </mat-checkbox>
+    </div>
+  }
+</div>

@@ -1,0 +1,21 @@
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# Source files (not needed, only JAR)
+src/
+pom.xml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# Test output
+test-output/
+surefire-reports/

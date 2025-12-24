@@ -1,0 +1,51 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: ocr-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ocr-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.sihati.ocr.dto.DocumentUploadedEvent
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+# Tesseract Configuration
+tesseract:
+  data-path: ${TESSDATA_PREFIX:/usr/share/tesseract-ocr/5/tessdata}
+  language: eng
+
+# OCR Preprocessing Configuration
+ocr:
+  preprocessing:
+    enabled: ${OCR_PREPROCESSING_ENABLED:true}
+    grayscale: true
+    contrast-enhancement: true
+    noise-reduction: true
+    deskew: true
+
+# Document Service API
+document-service:
+  url: ${DOCUMENT_SERVICE_URL:http://localhost:8083}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.sihati: DEBUG

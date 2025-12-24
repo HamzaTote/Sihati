@@ -1,0 +1,4 @@
+# Docker profile - uses Docker service names
+spring:
+  kafka:
+    bootstrap-servers: kafka:29092

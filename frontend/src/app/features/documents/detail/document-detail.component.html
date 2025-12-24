@@ -1,0 +1,179 @@
+<div class="document-detail-container">
+  <div class="back-nav">
+    <button mat-button routerLink="/documents">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Documents
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (error) {
+    <div class="error-state">
+      <mat-icon>error</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-raised-button color="primary" routerLink="/documents">
+        Return to Documents
+      </button>
+    </div>
+  } @else if (document) {
+    <mat-card class="document-card">
+      <mat-card-header>
+        <mat-card-title>{{ document.filename }}</mat-card-title>
+        <mat-card-subtitle>
+          <mat-chip [color]="getStatusColor(document.status)" selected>
+            @if (document.status === DocumentStatus.PROCESSING) {
+              <mat-spinner diameter="16" class="status-spinner"></mat-spinner>
+            } @else {
+              <mat-icon>{{ getStatusIcon(document.status) }}</mat-icon>
+            }
+            {{ document.status }}
+          </mat-chip>
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="metadata">
+          <div class="metadata-item">
+            <span class="label">File Type:</span>
+            <span class="value">{{ document.contentType }}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="label">File Size:</span>
+            <span class="value">{{ formatFileSize(document.fileSize) }}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="label">Uploaded:</span>
+            <span class="value">{{ formatDate(document.createdAt) }}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="label">Last Updated:</span>
+            <span class="value">{{ formatDate(document.updatedAt) }}</span>
+          </div>
+        </div>
+
+        @if (document.status === DocumentStatus.FAILED) {
+          <div class="failed-state">
+            <mat-icon>error_outline</mat-icon>
+            <p>OCR processing failed for this document.</p>
+            <button mat-raised-button color="primary" routerLink="/documents/upload">
+              <mat-icon>refresh</mat-icon>
+              Re-upload Document
+            </button>
+          </div>
+        } @else if (document.status === DocumentStatus.ANALYSIS_FAILED) {
+          <div class="failed-state">
+            <mat-icon>error_outline</mat-icon>
+            <p>AI analysis failed for this document. The OCR text is still available below.</p>
+          </div>
+        } @else if (document.status === DocumentStatus.PROCESSING) {
+          <div class="processing-state">
+            <mat-spinner diameter="32"></mat-spinner>
+            <p>Processing document... This may take a few moments.</p>
+          </div>
+        } @else if (document.status === DocumentStatus.COMPLETED) {
+          <div class="processing-state">
+            <mat-spinner diameter="32"></mat-spinner>
+            <p>Analyzing document with AI... Please wait.</p>
+          </div>
+        }
+
+        @if (document.analysis) {
+          <div class="ai-summary-section">
+            <h3>
+              <mat-icon>insights</mat-icon>
+              AI Analysis Summary
+            </h3>
+            <p class="summary-text">{{ document.analysis.summary }}</p>
+          </div>
+
+          <app-disclaimer-banner
+            [disclaimer]="document.analysis.disclaimer"
+            [requiresAcknowledgment]="requiresAcknowledgment"
+            (acknowledged)="onDisclaimerAcknowledged()">
+          </app-disclaimer-banner>
+
+          @if (canShowAnalysisContent) {
+            @if (document.analysis.metrics && document.analysis.metrics.length > 0) {
+              <div class="metrics-section">
+                <h3>
+                  <mat-icon>analytics</mat-icon>
+                  Health Metrics
+                </h3>
+                <div class="metrics-grid">
+                  @for (metric of document.analysis.metrics; track metric.name) {
+                    <app-metric-card [metric]="metric"></app-metric-card>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (document.analysis.explanations && document.analysis.explanations.length > 0) {
+              <div class="explanations-section">
+                <h3>
+                  <mat-icon>help_outline</mat-icon>
+                  Term Explanations
+                </h3>
+                <div class="explanations-list">
+                  @for (explanation of document.analysis.explanations; track explanation.term) {
+                    <div class="explanation-item">
+                      <span class="term">{{ explanation.term }}:</span>
+                      <span class="definition">{{ explanation.explanation }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (document.analysis.suggestedQuestions && document.analysis.suggestedQuestions.length > 0) {
+              <div class="questions-section">
+                <h3>
+                  <mat-icon>question_answer</mat-icon>
+                  Questions to Ask Your Doctor
+                </h3>
+                <ul class="questions-list">
+                  @for (question of document.analysis.suggestedQuestions; track question) {
+                    <li>{{ question }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          } @else {
+            <div class="acknowledgment-required">
+              <mat-icon>lock</mat-icon>
+              <p>Please acknowledge the medical disclaimer above to view the detailed analysis.</p>
+            </div>
+          }
+        }
+
+        @if (document.ocrText) {
+          <mat-accordion class="ocr-accordion">
+            <mat-expansion-panel [(expanded)]="ocrExpanded">
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  <mat-icon>text_snippet</mat-icon>
+                  View OCR Text
+                </mat-panel-title>
+              </mat-expansion-panel-header>
+              <div class="ocr-text-container">
+                <pre>{{ document.ocrText }}</pre>
+              </div>
+            </mat-expansion-panel>
+          </mat-accordion>
+        } @else if (document.status === DocumentStatus.ANALYZED || document.status === DocumentStatus.ANALYSIS_FAILED) {
+          <div class="no-ocr-state">
+            <mat-icon>text_snippet</mat-icon>
+            <p>No extracted text available.</p>
+          </div>
+        } @else if (document.status !== DocumentStatus.PROCESSING && document.status !== DocumentStatus.COMPLETED) {
+          <div class="no-ocr-state">
+            <mat-icon>text_snippet</mat-icon>
+            <p>No extracted text available yet.</p>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

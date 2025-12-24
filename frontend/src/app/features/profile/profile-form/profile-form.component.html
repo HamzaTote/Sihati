@@ -1,0 +1,88 @@
+<mat-card class="profile-card">
+  <mat-card-header>
+    <mat-card-title>Health Profile</mat-card-title>
+    <mat-card-subtitle>This information helps the AI provide more relevant analysis</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (isLoading()) {
+      <div class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading profile...</p>
+      </div>
+    } @else {
+      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+        <!-- Date of Birth -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Date of Birth</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <!-- Sex -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Sex</mat-label>
+          <mat-select formControlName="sex">
+            <mat-option value="">Prefer not to say</mat-option>
+            @for (option of sexOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Known Conditions -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Known Conditions</mat-label>
+          <mat-chip-grid #conditionsChipGrid>
+            @for (condition of knownConditions; track condition) {
+              <mat-chip-row (removed)="removeCondition(condition)">
+                {{ condition }}
+                <button matChipRemove>
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+          </mat-chip-grid>
+          <input placeholder="Add condition..."
+                 [matChipInputFor]="conditionsChipGrid"
+                 [matChipInputSeparatorKeyCodes]="separatorKeyCodes"
+                 (matChipInputTokenEnd)="addCondition($event)">
+          <mat-hint>Press Enter or comma to add</mat-hint>
+        </mat-form-field>
+
+        <!-- Current Medications -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Current Medications</mat-label>
+          <mat-chip-grid #medicationsChipGrid>
+            @for (medication of currentMedications; track medication) {
+              <mat-chip-row (removed)="removeMedication(medication)">
+                {{ medication }}
+                <button matChipRemove>
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+          </mat-chip-grid>
+          <input placeholder="Add medication..."
+                 [matChipInputFor]="medicationsChipGrid"
+                 [matChipInputSeparatorKeyCodes]="separatorKeyCodes"
+                 (matChipInputTokenEnd)="addMedication($event)">
+          <mat-hint>Press Enter or comma to add</mat-hint>
+        </mat-form-field>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit" [disabled]="isSaving()">
+            @if (isSaving()) {
+              <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+              Saving...
+            } @else {
+              Save Profile
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,17 @@
+<mat-sidenav-container class="layout-container">
+  <mat-sidenav
+    #sidenav
+    [mode]="(isHandset$ | async) ? 'over' : 'side'"
+    [opened]="!(isHandset$ | async)"
+    class="sidenav"
+  >
+    <app-sidenav (navigationClick)="closeSidenavIfHandset()"></app-sidenav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <app-header (menuClick)="toggleSidenav()"></app-header>
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

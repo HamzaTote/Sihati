@@ -1,0 +1,15 @@
+# Docker profile - uses Docker service names
+spring:
+  kafka:
+    bootstrap-servers: kafka:29092
+
+document-service:
+  url: http://document-service:8083
+
+tesseract:
+  data-path: /usr/share/tesseract-ocr/4.00/tessdata
+
+logging:
+  level:
+    com.sihati: DEBUG
+    com.sihati.ocr.preprocessing: DEBUG
